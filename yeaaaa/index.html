@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Word Love Code</title>
+    <meta name="language" content="zh-CN">
+    <meta name="github" content="https://github.com/sun0225SUN/Awesome-Love-Code">
+    <meta name="describe" content="收集不易，您的star是我坚持的动力，同时也欢迎各位PR哦! ">
+    <link rel="icon" type="image/x-icon" href="https://cdn.jsdelivr.net/gh/sun0225SUN/photos/img/20210715233345.png">
+
+    <style>
+        html,
+        body {
+            margin: 0px;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .namebox {
+            color: #ff5ba5;
+            position: absolute;
+            z-index: 9999;
+            top: 50%;
+            left: 50%;
+            -webkit-transform: translate(-50%, -50%);
+            -moz-transform: translate(-50%, -50%);
+            -ms-transform: translate(-50%, -50%);
+            -o-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+            transition: 1s;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .namebox h1 {
+            margin: 0 auto 20px auto;
+            text-shadow: 0 0 10px rgba(255, 91, 165, 0.8);
+        }
+
+        .love-btn {
+            display: inline-block;
+            padding: 12px 28px;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #ff30c5, #ff5ba5);
+            border: 2px solid #ffb3d9;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(255, 48, 197, 0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        .love-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(45deg, #ff5ba5, #ff85c1);
+            box-shadow: 0 0 25px rgba(255, 91, 165, 1), 0 0 40px rgba(255, 48, 197, 0.8);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                box-shadow: 0 0 15px rgba(255, 48, 197, 0.6);
+            }
+            50% {
+                transform: translateY(-4px) scale(1.04);
+                box-shadow: 0 0 25px rgba(255, 91, 165, 0.9);
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+    <canvas id="canvas-matrix" style="position:absolute;width:100%;height:100%;z-index:8888"></canvas>
+    <!-- <canvas id="canvas" style="position:absolute;width:100%;height:100%;z-index:8888"></canvas> -->
+    <canvas style="position:absolute;width:100%;height:100%;z-index:9999" class="canvas"></canvas>
+    <div class="overlay">
+        <div class="tabs">
+            <div class="tabs-labels"><span class="tabs-label">Commands</span><span class="tabs-label">Info</span><span
+                    class="tabs-label">Share</span></div>
+
+            <div class="tabs-panels">
+                <ul class="tabs-panel commands">
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/index.js"></script>
+    <script src="js/matrix.js"></script>
+    <div class="namebox" style="opacity: 0;">
+        <h1 style="font-family: 'Comic Sans MS', cursive, sans-serif;">Happy Sweet Seventeen, Salma.</h1>
+        <a href="flowers-for-someone/index.html" class="love-btn">I made something for you ✨</a>
+    </div>
+
+</body>
+
+</html>
