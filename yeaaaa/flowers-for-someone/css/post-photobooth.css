@@ -1,0 +1,639 @@
+/* ==========================================================================
+   Post Live Photobooth — Final Sequence
+   Namespace: .ppb-
+   ========================================================================== */
+body.ppb-active .mm-cta,
+body.ppb-active .pb-cta,
+body.ppb-active .mm-cta {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.ppb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 25%, #111838 0%, #070b1e 55%, #040612 100%);
+  color: #f6efe3;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.ppb-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Dreamy starfield */
+.ppb-stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ppb-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff6e6;
+  opacity: 0.25;
+  animation: ppbTwinkle var(--dur, 4s) ease-in-out infinite var(--del, 0s), ppbDrift var(--drift, 24s) linear infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes ppbTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.9); }
+  50% { opacity: 0.85; transform: scale(1.25); }
+}
+@keyframes ppbDrift {
+  from { translate: 0 0; }
+  to { translate: 8px -12px; }
+}
+
+.ppb-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+  text-align: center;
+}
+
+/* Close/Back button (subtle, top-right) */
+.ppb-close {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 239, 227, 0.2);
+  background: rgba(13, 19, 48, 0.65);
+  color: #f6efe3;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, border-color 0.2s;
+}
+.ppb-close:hover {
+  background: rgba(246, 239, 227, 0.14);
+  border-color: rgba(246, 239, 227, 0.4);
+  transform: scale(1.06);
+}
+.ppb-close:active {
+  transform: scale(0.94);
+}
+
+/* Staggered greeting */
+.ppb-greeting {
+  margin-bottom: 24px;
+}
+.ppb-deco {
+  display: inline-block;
+  font-size: 0.9rem;
+  letter-spacing: 0.35em;
+  color: #e3b5bf;
+  margin-bottom: 8px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: ppbUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+.ppb-hbd {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: 0.01em;
+  color: #fbf1e6;
+  text-shadow: 0 4px 24px rgba(227, 181, 191, 0.22);
+  opacity: 0;
+  transform: translateY(14px);
+  animation: ppbUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+@keyframes ppbUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Reflection Letter Card */
+.ppb-card {
+  background: linear-gradient(165deg, rgba(20, 28, 64, 0.88), rgba(11, 16, 40, 0.94));
+  border: 1px solid rgba(227, 181, 191, 0.24);
+  border-radius: 20px;
+  padding: clamp(22px, 4vw, 32px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 32px rgba(180, 165, 209, 0.08);
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  animation: ppbCardIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.ppb-card.is-hiding {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.97);
+  pointer-events: none;
+}
+@keyframes ppbCardIn {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ppb-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.35rem, 3.5vw, 1.7rem);
+  font-weight: 500;
+  color: #e3b5bf;
+  margin: 0 0 8px;
+}
+.ppb-question {
+  font-size: clamp(0.98rem, 2.5vw, 1.08rem);
+  line-height: 1.55;
+  margin: 0 0 6px;
+  color: #f6efe3;
+}
+.ppb-desc {
+  font-size: 0.86rem;
+  color: rgba(246, 239, 227, 0.65);
+  margin: 0 0 18px;
+  font-style: italic;
+}
+
+.ppb-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(246, 239, 227, 0.18);
+  background: rgba(6, 9, 24, 0.65);
+  color: #fbf1e6;
+  font-family: inherit;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  resize: vertical;
+  box-sizing: border-box;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+.ppb-textarea::placeholder {
+  color: rgba(246, 239, 227, 0.38);
+}
+.ppb-textarea:focus {
+  outline: none;
+  border-color: rgba(227, 181, 191, 0.65);
+  background: rgba(8, 12, 32, 0.85);
+  box-shadow: 0 0 0 4px rgba(227, 181, 191, 0.14);
+}
+
+.ppb-error {
+  min-height: 20px;
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: #f3a6b6;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.ppb-error.is-show {
+  opacity: 1;
+}
+
+.ppb-btn {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(227, 181, 191, 0.45);
+  background: linear-gradient(135deg, #8e3b56, #6d2940);
+  color: #fff8f3;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(125, 47, 72, 0.35);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.2s ease;
+}
+.ppb-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 12px 28px rgba(227, 181, 191, 0.25);
+}
+.ppb-btn:active {
+  transform: scale(0.96);
+}
+.ppb-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+/* ==========================================================================
+   Cinematic Letter & Envelope Animation
+   ========================================================================== */
+.ppb-cinema {
+  position: relative;
+  min-height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+}
+.ppb-cinema[hidden] {
+  display: none;
+}
+
+/* Paper */
+.ppb-paper {
+  position: relative;
+  width: min(340px, 86vw);
+  min-height: 200px;
+  padding: 24px 22px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fbf4e8 0%, #f3e6d3 100%);
+  color: #3a2a24;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  text-align: left;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  opacity: 0;
+  transform: translateY(16px) scale(0.95);
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+.ppb-paper.phase-a {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.ppb-paper-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.2rem;
+  line-height: 1.55;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.2s;
+}
+.ppb-paper.phase-a .ppb-paper-text {
+  opacity: 1;
+}
+.ppb-paper.phase-b {
+  opacity: 1;
+  transform: perspective(800px) rotateX(68deg) scaleY(0.45) scaleX(0.86);
+  transition: transform 1.15s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+}
+.ppb-paper.phase-c {
+  opacity: 0;
+  transform: perspective(800px) rotateX(82deg) translateY(24px) scale(0.45);
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease 0.25s;
+}
+
+/* Envelope */
+.ppb-env {
+  position: absolute;
+  width: min(260px, 74vw);
+  height: 168px;
+  opacity: 0;
+  transform: translateY(20px) scale(0.88);
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 3;
+}
+.ppb-env.phase-c {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.ppb-env.phase-d {
+  opacity: 0;
+  transform: translateY(-220px) scale(0.32) rotate(-6deg);
+  transition: transform 1.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.4s ease 0.5s;
+}
+.ppb-env-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(160deg, #e8d5bc 0%, #d4bc9e 100%);
+  border-radius: 10px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.ppb-env-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, transparent 50%, rgba(0, 0, 0, 0.08) 100%);
+}
+.ppb-env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 92px;
+  background: linear-gradient(180deg, #dfcaa9 0%, #cbb08f 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transform: rotateX(170deg);
+  transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 2;
+}
+.ppb-env.is-sealed .ppb-env-flap {
+  transform: rotateX(0deg);
+}
+.ppb-env-seal {
+  position: absolute;
+  left: 50%;
+  top: 78px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #b54868, #7d2f48);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s;
+  z-index: 3;
+}
+.ppb-env-seal::after {
+  content: "✦";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fce8ee;
+  font-size: 0.78rem;
+}
+.ppb-env.is-sealed .ppb-env-seal {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ==========================================================================
+   Final Message Card + Rating Slider
+   ========================================================================== */
+.ppb-final {
+  background: linear-gradient(165deg, rgba(16, 24, 58, 0.94), rgba(8, 13, 34, 0.98));
+  border: 1px solid rgba(227, 181, 191, 0.35);
+  border-radius: 22px;
+  padding: clamp(24px, 4.5vw, 36px);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), 0 0 38px rgba(227, 181, 191, 0.14);
+  opacity: 0;
+  transform: translateY(14px) scale(0.95);
+  animation: ppbFinalIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ppb-final[hidden] {
+  display: none;
+}
+@keyframes ppbFinalIn {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ppb-final-deco {
+  color: #e3b5bf;
+  letter-spacing: 0.3em;
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+.ppb-final-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  font-weight: 500;
+  margin: 0 0 14px;
+  color: #fbf1e6;
+}
+.ppb-final-msg {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: rgba(246, 239, 227, 0.88);
+  margin: 0 0 10px;
+}
+.ppb-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(227, 181, 191, 0.28), transparent);
+  margin: 22px 0;
+}
+
+/* Rating */
+.ppb-rate-q {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.3rem;
+  margin: 0 0 14px;
+  color: #e3b5bf;
+}
+.ppb-rate-val-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.ppb-rate-val {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: #fbf1e6;
+  display: inline-block;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ppb-rate-val.is-bump {
+  transform: scale(1.18);
+}
+.ppb-rate-max {
+  font-size: 0.95rem;
+  color: rgba(246, 239, 227, 0.55);
+}
+.ppb-rate-lbl {
+  font-size: 0.92rem;
+  color: #e3b5bf;
+  margin: 0 0 16px;
+  min-height: 22px;
+}
+
+.ppb-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(246, 239, 227, 0.16);
+  outline: none;
+  margin: 4px 0 18px;
+  cursor: pointer;
+}
+.ppb-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e3b5bf;
+  border: 2px solid #fff8f3;
+  box-shadow: 0 0 14px rgba(227, 181, 191, 0.7);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ppb-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 20px rgba(227, 181, 191, 0.95);
+}
+.ppb-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e3b5bf;
+  border: 2px solid #fff8f3;
+  box-shadow: 0 0 14px rgba(227, 181, 191, 0.7);
+  cursor: pointer;
+}
+
+.ppb-rate-confirm {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  color: #b7e4c7;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.ppb-rate-confirm.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ppb-rate-apology {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: rgba(246, 239, 227, 0.78);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.ppb-rate-apology.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ppb-greeting.is-hiding,
+.ppb-final.is-hiding,
+.ppb-curtain.is-hiding {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+/* ---------- The Last Curtain ---------- */
+.ppb-curtain {
+  padding: 28px 18px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ppb-curtain.is-show {
+  opacity: 1;
+  transform: none;
+}
+.ppb-curtain-lead {
+  margin: 0 0 18px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.7rem, 5.5vw, 2.35rem);
+  font-weight: 500;
+  color: #fbf1e6;
+  letter-spacing: 0.01em;
+}
+.ppb-curtain-sub {
+  margin: 0 0 32px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.25rem, 4.2vw, 1.6rem);
+  line-height: 1.6;
+  color: rgba(246, 239, 227, 0.88);
+}
+.ppb-curtain-name {
+  color: #e3b5bf;
+  font-style: italic;
+}
+.ppb-curtain-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.ppb-btn--ghost {
+  background: transparent;
+  border: 1px solid rgba(246, 239, 227, 0.28);
+  color: #f6efe3;
+  box-shadow: none;
+}
+.ppb-btn--ghost:hover,
+.ppb-btn--ghost:focus-visible {
+  background: rgba(246, 239, 227, 0.1);
+  border-color: rgba(246, 239, 227, 0.5);
+}
+
+/* ---------- Screenshot Request ---------- */
+.ppb-screenshot {
+  padding: 30px 22px;
+  border-radius: 20px;
+  background: rgba(13, 19, 48, 0.72);
+  border: 1px solid rgba(246, 239, 227, 0.14);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ppb-screenshot.is-show {
+  opacity: 1;
+  transform: none;
+}
+.ppb-ss-title {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #e3b5bf;
+}
+.ppb-ss-desc {
+  margin: 0 0 22px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: rgba(246, 239, 227, 0.9);
+}
+.ppb-ss-rating {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 28px;
+  margin-bottom: 22px;
+  border-radius: 16px;
+  background: rgba(246, 239, 227, 0.06);
+  border: 1px solid rgba(227, 181, 191, 0.3);
+}
+.ppb-ss-val {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.4rem, 8vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1;
+  color: #fbf1e6;
+}
+.ppb-ss-max {
+  font-size: 1.1rem;
+  color: rgba(246, 239, 227, 0.65);
+}
+.ppb-ss-foot {
+  margin: 0;
+  font-size: 0.94rem;
+  color: rgba(246, 239, 227, 0.82);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppb-star, .ppb-deco, .ppb-hbd, .ppb-card, .ppb-final {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .ppb-overlay, .ppb-paper, .ppb-env, .ppb-env-flap, .ppb-env-seal {
+    transition-duration: 0.01ms !important;
+  }
+}
